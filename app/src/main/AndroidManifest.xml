@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Version detection and LSPatch manager push discovery need package visibility (API 30+). -->
+    <queries>
+        <package android:name="com.facebook.orca" />
+        <!-- Clones have other names but open the same links. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="fb-messenger" />
+        </intent>
+        <intent>
+            <action android:name="org.lsposed.lspatch.action.REQUEST_PUSH" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/module_name"
+        android:description="@string/module_description"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MessengerPlus">
+
+        <meta-data
+            android:name="xposeddescription"
+            android:value="@string/module_description" />
+        <meta-data
+            android:name="xposedscope"
+            android:value="com.facebook.orca" />
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true" />
+
+        <!-- Drawer entry. An alias rather than an intent-filter on the activity:
+             ui.LauncherIcon hides the icon by disabling this component, which
+             leaves MainActivity startable by explicit intent. -->
+        <activity-alias
+            android:name=".ui.LauncherAlias"
+            android:targetActivity=".ui.MainActivity"
+            android:exported="true"
+            android:label="@string/module_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Always enabled: getLaunchIntentForPackage() resolves CATEGORY_INFO
+             before CATEGORY_LAUNCHER, so the Xposed module list can still open
+             the settings while the drawer icon is hidden. -->
+        <activity-alias
+            android:name=".ui.InfoAlias"
+            android:targetActivity=".ui.MainActivity"
+            android:exported="true"
+            android:label="@string/module_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.INFO" />
+            </intent-filter>
+        </activity-alias>
+    </application>
+</manifest>

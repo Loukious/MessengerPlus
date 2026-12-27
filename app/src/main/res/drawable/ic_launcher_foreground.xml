@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A chat bubble with a plus. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M45,32H63A16,16 0 0 1 79,48V54A16,16 0 0 1 63,70H52L39.6,79.3C38.3,80.3 36.5,79.4 36.5,77.7V67.6A16,16 0 0 1 29,54V48A16,16 0 0 1 45,32Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="29"
+                android:startY="32"
+                android:endX="79"
+                android:endY="80">
+                <item android:offset="0" android:color="#FF4FC3FF" />
+                <item android:offset="1" android:color="#FF5B4BFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M50.5,41.5A3.5,3.5 0 0 1 57.5,41.5V47.5H63.5A3.5,3.5 0 0 1 63.5,54.5H57.5V60.5A3.5,3.5 0 0 1 50.5,60.5V54.5H44.5A3.5,3.5 0 0 1 44.5,47.5H50.5Z" />
+</vector>

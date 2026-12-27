@@ -177,4 +177,8 @@ from the plugin gates described below.
 JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ANDROID_HOME=~/Android/Sdk ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
+Release: raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit, then push a tag with the same version:
+`git tag v1.1 && git push origin v1.1`. GitHub builds, signs and publishes it (`.github/workflows/release.yml`). Signing on your
+own PC needs `keystore.properties` with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`.
+
 Logs: `adb logcat -s MessengerPlus MPlus.Discovery MPlus.Gates MPlus.Instants MPlus.MetaAi MPlus.Tabs MPlus.ChatHeads MPlus.Privacy MPlus.Save MPlus.Media MPlus.Info MPlus.Unsend MPlus.Internal MPlus.Telemetry MPlus.Title MPlus.InApp MPlus.Games MPlus.Restart MPlus.Settings MPlus.Cache`

@@ -182,3 +182,8 @@ Release: raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit
 own PC needs `keystore.properties` with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`.
 
 Logs: `adb logcat -s MessengerPlus MPlus.Discovery MPlus.Gates MPlus.Instants MPlus.MetaAi MPlus.Tabs MPlus.ChatHeads MPlus.Privacy MPlus.Save MPlus.Media MPlus.Info MPlus.Unsend MPlus.Internal MPlus.Telemetry MPlus.Title MPlus.InApp MPlus.Games MPlus.Restart MPlus.Settings MPlus.Cache`
+
+## License
+
+[GPL-3.0](LICENSE). The font Google Sans Flex in the settings app has its own license, the
+[SIL Open Font License](OFL-GoogleSansFlex.txt).

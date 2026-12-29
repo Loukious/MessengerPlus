@@ -95,6 +95,9 @@ object Settings {
     const val HIDE_STORY_SEEN = "privacy.hideStorySeen"
     const val HIDE_INSTANT_SEEN = "privacy.hideInstantSeen"
 
+    /** View-once photos and videos can be opened again; that you opened them isn't reported. */
+    const val VIEW_ONCE_UNLIMITED = "chat.viewOnceUnlimited"
+
     /** "Save" in the menus of voice messages and stories. */
     const val SAVE_VOICE = "save.voice"
     const val SAVE_STORIES = "save.stories"

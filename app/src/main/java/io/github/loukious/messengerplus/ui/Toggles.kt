@@ -142,6 +142,11 @@ val TOGGLE_SECTIONS: List<ToggleSection> = listOf(
                 "Open Instants without the sender seeing it. Reacting or replying still shows",
                 R.drawable.ic_screenshot,
             ),
+            ToggleSpec(
+                Settings.VIEW_ONCE_UNLIMITED, "Reopen view-once photos",
+                "Open view-once photos and videos as often as you like, while Facebook still has them. The sender isn't told that you opened them",
+                R.drawable.ic_visibility_off,
+            ),
         ),
         SectionExtra.STATUS,
     ),

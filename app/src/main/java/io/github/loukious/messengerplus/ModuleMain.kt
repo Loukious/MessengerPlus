@@ -32,6 +32,7 @@ import io.github.loukious.messengerplus.hooks.SharedPermissionNames
 import io.github.loukious.messengerplus.hooks.TabsHook
 import io.github.loukious.messengerplus.hooks.TelemetryHook
 import io.github.loukious.messengerplus.hooks.TitleHook
+import io.github.loukious.messengerplus.hooks.ViewOnceHook
 import java.lang.reflect.Method
 
 /**
@@ -50,7 +51,7 @@ class ModuleMain : XposedModule() {
         private const val APP_CLASS = "com.facebook.messenger.app.MessengerApplication"
 
         /** Main-process features that only work when hooked before the UI exists. */
-        private val STARTUP_HOOKS = listOf(PluginGateHook, InstantsHook, MetaAiButtonHook, TabsHook, ChatHeadsHook, ChatHeadButtonsHook, ChatHeadCooldownHook, LinksHook, PrivacyHook, DownloadsHook, MediaQualityHook, MediaInfoHook, KeepUnsentHook, InternalMenu, TitleHook)
+        private val STARTUP_HOOKS = listOf(PluginGateHook, InstantsHook, MetaAiButtonHook, TabsHook, ChatHeadsHook, ChatHeadButtonsHook, ChatHeadCooldownHook, LinksHook, PrivacyHook, DownloadsHook, MediaQualityHook, MediaInfoHook, KeepUnsentHook, InternalMenu, TitleHook, ViewOnceHook)
     }
 
     private var processName: String? = null

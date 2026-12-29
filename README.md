@@ -40,6 +40,8 @@ downside or is experimental is off.
   has to be on. If a sender can't be found, Active Status is treated as off instead, hiding both directions.
 - **Hide typing**, **Hide seen**, **Hide story views**, **Hide Instants views**: the matching report is not sent.
   With "Hide seen" chats can stay unread on all your devices, and "Mark as read" has no effect.
+- **Reopen view-once photos**: view-once photos and videos open as often as you like, while Facebook still has them. The sender isn't told
+  that you opened them.
 
 **Downloads** (on by default)
 
@@ -136,6 +138,8 @@ from the plugin gates described below.
 - **Why there is no "Hide delivered"**: encrypted chats use the delivery receipt to tell the server that a message arrived.
   Without it the server resends the same messages and, after about ten, sends no new ones. The type `inactive` still shows
   "delivered". A future version would need a way to confirm to the server only.
+- **View-once** (`hooks/ViewOnceHook.kt`): a photo counts as used once it is reported as opened, so those reports are skipped.
+  Messenger's older viewer has two reports of its own, and the state it saves on the phone is kept at `UNSEEN`.
 - **Silent reads** (`hooks/NativeReceipts.kt`): one instruction in `libstartup.so` picks receipt type 3 (`read`) or 4
   (`read-self`); it is fixed to 4, so encrypted chats are marked read on your own devices only. Regular chats have no such
   type, so there the read report stays blocked.
@@ -211,7 +215,7 @@ Release: raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit
 `git tag v1.1 && git push origin v1.1`. GitHub builds, signs and publishes it (`.github/workflows/release.yml`). Signing on your
 own PC needs `keystore.properties` with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`.
 
-Logs: `adb logcat -s MessengerPlus MPlus.Discovery MPlus.Gates MPlus.Instants MPlus.MetaAi MPlus.Tabs MPlus.ChatHeads MPlus.Links MPlus.Privacy MPlus.Save MPlus.Media MPlus.Info MPlus.Unsend MPlus.Internal MPlus.Telemetry MPlus.Title MPlus.InApp MPlus.Games MPlus.Restart MPlus.Settings MPlus.Cache`
+Logs: `adb logcat -s MessengerPlus MPlus.Discovery MPlus.Gates MPlus.Instants MPlus.MetaAi MPlus.Tabs MPlus.ChatHeads MPlus.Links MPlus.Privacy MPlus.ViewOnce MPlus.Save MPlus.Media MPlus.Info MPlus.Unsend MPlus.Internal MPlus.Telemetry MPlus.Title MPlus.InApp MPlus.Games MPlus.Restart MPlus.Settings MPlus.Cache`
 
 ## License
 

@@ -107,5 +107,6 @@ dependencies {
     implementation("org.luckypray:dexkit:2.3.1")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20250517")
     testImplementation("io.github.libxposed:api:102.0.0")
 }

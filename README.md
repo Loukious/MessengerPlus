@@ -11,7 +11,8 @@ downside or is experimental is off.
 
 **Ads** (on by default)
 
-- **Block game ads**: refuses interstitial and banner requests from Instant Games. Rewarded videos still work.
+- **Block game ads**: refuses interstitial and banner requests from Instant Games. Reward videos count as watched, so you get the
+  reward without an ad.
 - **Hide friend suggestions**: removes "People You May Know" from the chat list. Friend requests stay.
 - **Hide Marketplace promotions**: removes promo cards and banners from the Marketplace chat list.
 
@@ -21,6 +22,17 @@ downside or is experimental is off.
 - **Block crash reports**: not sent. Bug reports you send yourself still work.
 - **Block performance traces**, **Hide advertising ID**, **Block ad attribution**, **Block on-device statistics** and
   **Block Google logs** (Firebase).
+
+**Links**
+
+- **Remove tracking from links** (on by default): links you open, copy or share skip Facebook's redirect (`l.php`) and lose ids such
+  as `fbclid`, `mibextid`, `__cft__` and `igsh`. Links you paste into a message are cleaned before you send it. A
+  `facebook.com/share/...` address contains a code made for whoever shared it, so it is replaced with the real one. The module asks
+  Facebook for that, without your login. If you send within that moment, or Facebook doesn't tell, the link stays as it is.
+- **Open links in your browser** (off by default): your default browser instead of Messenger's. Facebook's own pages and account
+  linking stay inside, because they need your login.
+- **Open posts, not the feed** (on by default): links to Facebook posts open the post in the Facebook app, which otherwise may show
+  your feed instead.
 
 **Privacy** (off by default)
 
@@ -40,7 +52,9 @@ downside or is experimental is off.
 
 **Internal menu**
 
-- **Open internal menu**: opens Messenger's staff settings, downloading them first if needed. No root.
+- **Open internal menu**: opens Messenger's staff settings, downloading them first if needed. No root. In the
+  gatekeeper editor, an empty search lists everything and one character is enough. Its settings lists follow the phone's dark mode.
+  In MobileConfig, settings have a name or at least a hint.
 
 **Messages** (off by default)
 
@@ -70,6 +84,8 @@ downside or is experimental is off.
   off, that tab is shown even on accounts that don't have it.
 - **Classic chat heads**: Messenger's own chat heads instead of Android 11+ bubbles, like NeonOrbit's ChatHeadEnabler.
   Use one of the two, not both. The Stories and Instants buttons beside opened chat heads can be hidden separately.
+- **Cooldown after closing**: a chat head you drag to the X doesn't come back with the next message for a time you choose
+  (1 minute to 24 hours). New messages show a normal notification meanwhile. Counts per chat; doesn't affect Android bubbles.
 
 ### Why there is no inbox or Story ad switch
 
@@ -92,6 +108,13 @@ from the plugin gates described below.
 - **Tabs** (`hooks/TabsHook.kt`): hidden tabs are taken out of the list Messenger builds its tab bar from, and
   Stories is added if missing.
 - **Chat heads** (`hooks/ChatHeadsHook.kt`): the one "use bubbles" decision answers no.
+- **Links** (`hooks/LinksHook.kt`, `core/LinkCleaner.kt`): every screen Messenger opens, its browser included, goes through Android's
+  `Instrumentation.execStartActivity`. The link is changed there, so no Messenger code has to be found. Share links
+  (`core/ShareLinks.kt`) are looked up with one `HEAD` request, whose redirect holds the real address. Facebook's
+  `StoryDeepLinkLoadingActivity` sends posts to the feed unless the address has `msgr_meta_ai_digest`.
+- **Chat head cooldown** (`hooks/ChatHeadCooldownHook.kt`): Messenger can mute the chat heads of one chat and then uses the normal
+  notification. For a while after a chat head was removed with the reason `drop_to_close` or `fling_to_close`, that check says
+  yes. Times are kept in Messenger's storage, because its process often ends together with the last chat head.
 - **Chat head buttons** (`hooks/ChatHeadButtonsHook.kt`): the methods that add the Stories and Instants buttons are skipped.
 - **Privacy** (`hooks/PrivacyHook.kt`): hooks the methods that send. Typing is still sent, but always as "not typing",
   because callers need the returned future.
@@ -146,12 +169,19 @@ from the plugin gates described below.
   (`ls_ios_edit_message__time_limit_ms` in `assets/dsp/p2505524165119330368.p`), but the server answers with the old text. In
   encrypted chats the receiver's app drops edits made after 15 minutes.
 - **Internal menu** (`hooks/InternalMenu.kt`): the settings app writes a request and opens Messenger, which switches the
-  disabled `internalprefs` screens on and starts its own module download screen with the menu as the next step. The gatekeeper
-  editor no longer crashes on names this build doesn't know.
+  disabled `internalprefs` screens on and starts its own module download screen with the menu as the next step. `hooks/GatekeeperEditor.kt`
+  does the gatekeeper search and leaves out names this build doesn't know, which crashed the editor. `hooks/InternalTheme.kt` puts
+  Android's dark theme on internal settings lists in dark mode, where they would be light or show black text on black.
+  Messenger ships none of the names of its about 2900 **MobileConfig** settings, and its server only sends them to employees.
+  `hooks/MobileConfigNames.kt` writes the names file that the screen looks for. About 270 settings get their real name, because
+  Meta's apps use the same number for them: from Facebook's APK, and for Instagram from the lists published by
+  [piko](https://github.com/crimera/piko/tree/dev/docs/mappings). The others are called by their number, about half of them with a
+  hint in brackets, such as `_64568 (compose fragment)`. A hint is **not** Meta's name: it's the class that reads the setting, or a
+  text next to it in the code. `scripts/mobileconfig_names.py` generates both for a new Messenger version.
 - **Title** (`hooks/TitleHook.kt`): the component that draws `messenger_wordmark` gets a long press through the UI framework's own
   style function.
 - **Games** (`hooks/GameAdsHook.kt`): ad requests are answered through the game bridge's own reject method with
-  `ADS_NO_FILL`.
+  `ADS_NO_FILL`. Reward videos are answered as watched: `fbinstant.js` gives the reward when `showadasync` has no error.
 
 ## Clones and LSPatch
 
@@ -181,7 +211,7 @@ Release: raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit
 `git tag v1.1 && git push origin v1.1`. GitHub builds, signs and publishes it (`.github/workflows/release.yml`). Signing on your
 own PC needs `keystore.properties` with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`.
 
-Logs: `adb logcat -s MessengerPlus MPlus.Discovery MPlus.Gates MPlus.Instants MPlus.MetaAi MPlus.Tabs MPlus.ChatHeads MPlus.Privacy MPlus.Save MPlus.Media MPlus.Info MPlus.Unsend MPlus.Internal MPlus.Telemetry MPlus.Title MPlus.InApp MPlus.Games MPlus.Restart MPlus.Settings MPlus.Cache`
+Logs: `adb logcat -s MessengerPlus MPlus.Discovery MPlus.Gates MPlus.Instants MPlus.MetaAi MPlus.Tabs MPlus.ChatHeads MPlus.Links MPlus.Privacy MPlus.Save MPlus.Media MPlus.Info MPlus.Unsend MPlus.Internal MPlus.Telemetry MPlus.Title MPlus.InApp MPlus.Games MPlus.Restart MPlus.Settings MPlus.Cache`
 
 ## License
 

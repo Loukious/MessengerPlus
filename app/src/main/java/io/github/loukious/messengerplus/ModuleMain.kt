@@ -13,6 +13,7 @@ import io.github.loukious.messengerplus.core.MethodCache
 import io.github.loukious.messengerplus.core.ProcessFilter
 import io.github.loukious.messengerplus.core.Settings
 import io.github.loukious.messengerplus.hooks.ChatHeadButtonsHook
+import io.github.loukious.messengerplus.hooks.ChatHeadCooldownHook
 import io.github.loukious.messengerplus.hooks.ChatHeadsHook
 import io.github.loukious.messengerplus.hooks.DownloadsHook
 import io.github.loukious.messengerplus.hooks.GameAdsHook
@@ -20,6 +21,7 @@ import io.github.loukious.messengerplus.hooks.InAppSettings
 import io.github.loukious.messengerplus.hooks.InstantsHook
 import io.github.loukious.messengerplus.hooks.InternalMenu
 import io.github.loukious.messengerplus.hooks.KeepUnsentHook
+import io.github.loukious.messengerplus.hooks.LinksHook
 import io.github.loukious.messengerplus.hooks.MediaInfoHook
 import io.github.loukious.messengerplus.hooks.MediaQualityHook
 import io.github.loukious.messengerplus.hooks.MetaAiButtonHook
@@ -48,7 +50,7 @@ class ModuleMain : XposedModule() {
         private const val APP_CLASS = "com.facebook.messenger.app.MessengerApplication"
 
         /** Main-process features that only work when hooked before the UI exists. */
-        private val STARTUP_HOOKS = listOf(PluginGateHook, InstantsHook, MetaAiButtonHook, TabsHook, ChatHeadsHook, ChatHeadButtonsHook, PrivacyHook, DownloadsHook, MediaQualityHook, MediaInfoHook, KeepUnsentHook, InternalMenu, TitleHook)
+        private val STARTUP_HOOKS = listOf(PluginGateHook, InstantsHook, MetaAiButtonHook, TabsHook, ChatHeadsHook, ChatHeadButtonsHook, ChatHeadCooldownHook, LinksHook, PrivacyHook, DownloadsHook, MediaQualityHook, MediaInfoHook, KeepUnsentHook, InternalMenu, TitleHook)
     }
 
     private var processName: String? = null

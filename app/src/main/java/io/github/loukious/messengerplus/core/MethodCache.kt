@@ -19,7 +19,7 @@ object MethodCache {
     private const val KEY_TARGETS = "targets"
 
     /** Bump when a target's query changes without a new module versionCode. */
-    private const val SCHEMA = 30
+    private const val SCHEMA = 36
 
     /** Cached methods for this Messenger + module version, or null to scan again. */
     fun load(context: Context, loader: ClassLoader): Map<String, List<Method>>? {

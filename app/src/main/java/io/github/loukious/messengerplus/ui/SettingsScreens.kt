@@ -31,8 +31,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -42,6 +44,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -61,7 +65,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -81,6 +87,8 @@ interface SettingsModel {
     val statusMode: String
     fun updateStatusMode(mode: String)
     fun sendStatusNow()
+    val cooldownMinutes: Int
+    fun updateCooldownMinutes(minutes: Int)
     fun openInternalMenu()
     fun updateLauncherVisible(visible: Boolean)
     fun openUrl(url: String)
@@ -287,6 +295,7 @@ private fun TestedVersionsDialog(installed: InstalledMessengerVersion, onDismiss
 private fun SectionScreen(model: SettingsModel, title: String, back: () -> Unit) {
     val section = TOGGLE_SECTIONS.first { it.title == title }
     var confirmHide by remember { mutableStateOf(false) }
+    var chooseCooldown by remember { mutableStateOf(false) }
     SettingsScaffold(title, back) {
         item("intro") { Footnote(section.intro, Modifier.padding(bottom = 4.dp)) }
         item("rows") {
@@ -343,9 +352,25 @@ private fun SectionScreen(model: SettingsModel, title: String, back: () -> Unit)
                 Footnote("Changes here are sent right away, without a restart.")
             }
         }
+        val coolsDown = section.toggles.any { it.key == Settings.CHAT_HEAD_COOLDOWN && model.isOn(it) }
+        if (section.extra == SectionExtra.COOLDOWN && coolsDown && model.bound) {
+            item("cooldown") {
+                SectionHeader("Cooldown")
+                RowGroup(listOf({ shape ->
+                    NavigationRow(shape, R.drawable.ic_history, "Keep it away for", minutesText(model.cooldownMinutes)) { chooseCooldown = true }
+                }))
+                Footnote(
+                    "Counts for each chat separately, from when you drag its chat head to the X. Opening the chat as a chat head " +
+                        "yourself ends it early. A new time applies right away, without a restart. Android bubbles aren't affected.",
+                )
+            }
+        }
         if (section.toggles.isNotEmpty()) {
             item("note") { Footnote("Messenger asks to restart the next time you open it.") }
         }
+    }
+    if (chooseCooldown) {
+        CooldownDialog(model.cooldownMinutes, { chooseCooldown = false }) { chooseCooldown = false; model.updateCooldownMinutes(it) }
     }
     if (confirmHide) {
         AlertDialog(
@@ -364,6 +389,39 @@ private fun SectionScreen(model: SettingsModel, title: String, back: () -> Unit)
             dismissButton = { TextButton({ confirmHide = false }) { Text("Cancel") } },
         )
     }
+}
+
+@Composable
+private fun CooldownDialog(current: Int, dismiss: () -> Unit, choose: (Int) -> Unit) {
+    var typed by remember { mutableStateOf(current.toString()) }
+    val minutes = typed.toIntOrNull()?.takeIf { it in 1..Settings.MOST_COOLDOWN_MINUTES }
+    AlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text("Keep it away for") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                for (choice in COOLDOWN_CHOICES) {
+                    Row(
+                        Modifier.fillMaxWidth().selectable(minutes == choice, role = Role.RadioButton) { typed = choice.toString() },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(minutes == choice, onClick = null, Modifier.padding(12.dp))
+                        Text(minutesText(choice))
+                    }
+                }
+                OutlinedTextField(
+                    typed, { text -> typed = text.filter(Char::isDigit).take(4) },
+                    Modifier.fillMaxWidth().padding(top = 8.dp),
+                    label = { Text("Minutes") },
+                    supportingText = { Text(if (minutes != null) minutesText(minutes) else "1 to ${Settings.MOST_COOLDOWN_MINUTES}") },
+                    isError = minutes == null, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+            }
+        },
+        confirmButton = { TextButton({ minutes?.let(choose) }, enabled = minutes != null) { Text("Save") } },
+        dismissButton = { TextButton(dismiss) { Text("Cancel") } },
+    )
 }
 
 @Composable

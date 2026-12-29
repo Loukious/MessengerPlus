@@ -54,6 +54,9 @@ class MainActivity : ComponentActivity(), SettingsModel {
     override var statusMode by mutableStateOf(Settings.STATUS_IDLE)
         private set
 
+    override var cooldownMinutes by mutableStateOf(Settings.DEFAULT_COOLDOWN_MINUTES)
+        private set
+
     private val values = mutableStateMapOf<String, Boolean>()
 
     override val canPrepareApk get() = packageName == BuildConfig.APPLICATION_ID
@@ -132,6 +135,7 @@ class MainActivity : ComponentActivity(), SettingsModel {
             } else {
                 for (spec in ALL_TOGGLES) values[spec.key] = remote.getBoolean(spec.key, Settings.defaultOf(spec.key))
                 statusMode = remote.getString(Settings.STATUS_MODE, null) ?: Settings.STATUS_IDLE
+                cooldownMinutes = Settings.cooldownMinutes(remote)
                 frameworkDetail = detail
                 moduleState = ModuleState.ACTIVE
                 bound = true
@@ -155,6 +159,12 @@ class MainActivity : ComponentActivity(), SettingsModel {
 
     override fun sendStatusNow() {
         prefs?.edit()?.putLong(Settings.STATUS_SEND_REQUEST, System.currentTimeMillis())?.apply()
+    }
+
+    override fun updateCooldownMinutes(minutes: Int) {
+        val target = prefs ?: return
+        cooldownMinutes = minutes
+        target.edit().putInt(Settings.CHAT_HEAD_COOLDOWN_MINUTES, minutes).apply()
     }
 
     override fun openInternalMenu() {

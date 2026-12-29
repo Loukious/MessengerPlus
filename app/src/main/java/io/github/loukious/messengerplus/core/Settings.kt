@@ -21,7 +21,7 @@ object Settings {
     /** Preference group shared by the settings app and the hooks. */
     const val NAME = "mplus_settings"
 
-    /** Interstitial and banner ads in Instant Games. */
+    /** Ads in Instant Games. */
     const val ADS_GAMES = "ads.games"
 
     /** "People you may know" in the chat list. */
@@ -50,6 +50,21 @@ object Settings {
     /** The Stories and Instants buttons in the row of opened chat heads. */
     const val CHAT_HEADS_HIDE_STORIES = "chatHeads.hideStories"
     const val CHAT_HEADS_HIDE_INSTANTS = "chatHeads.hideInstants"
+
+    /** A chat head you threw away stays away for a while; the time is read live. */
+    const val CHAT_HEAD_COOLDOWN = "chatHeads.cooldown"
+    const val CHAT_HEAD_COOLDOWN_MINUTES = "chatHeads.cooldownMinutes"
+    const val DEFAULT_COOLDOWN_MINUTES = 15
+    const val MOST_COOLDOWN_MINUTES = 24 * 60
+
+    /** Links you open, copy or share lose Meta's redirect and click ids. */
+    const val LINKS_CLEAN = "links.clean"
+
+    /** Web pages open in the default browser instead of Messenger's own. */
+    const val LINKS_EXTERNAL = "links.externalBrowser"
+
+    /** Facebook shows the post a link leads to, not your feed. */
+    const val LINKS_OPEN_POST = "links.openPost"
 
     /** What Messenger collects about you. Events include the ones from native code. */
     const val TRACK_EVENTS = "tracking.blockEvents"
@@ -106,7 +121,7 @@ object Settings {
     private val ON_BY_DEFAULT = setOf(
         ADS_GAMES, PROMO_FRIEND_SUGGESTIONS, PROMO_MARKETPLACE,
         TRACK_EVENTS, TRACK_CRASHES, TRACK_TRACES, TRACK_AD_ID, TRACK_ATTRIBUTION, TRACK_STATISTICS, TRACK_GOOGLE,
-        HIDE_META_AI_BUTTON, SAVE_VOICE, SAVE_STORIES, MEDIA_INFO,
+        LINKS_CLEAN, LINKS_OPEN_POST, HIDE_META_AI_BUTTON, SAVE_VOICE, SAVE_STORIES, MEDIA_INFO,
     )
 
     fun defaultOf(key: String): Boolean = key in ON_BY_DEFAULT
@@ -153,6 +168,12 @@ object Settings {
 
     fun statusMode(): String = prefs
         ?.let { runCatching { it.getString(STATUS_MODE, STATUS_IDLE) }.getOrNull() } ?: STATUS_IDLE
+
+    fun chatHeadCooldownMinutes(): Int = prefs?.let { cooldownMinutes(it) } ?: DEFAULT_COOLDOWN_MINUTES
+
+    fun cooldownMinutes(from: SharedPreferences): Int =
+        runCatching { from.getInt(CHAT_HEAD_COOLDOWN_MINUTES, DEFAULT_COOLDOWN_MINUTES) }.getOrDefault(DEFAULT_COOLDOWN_MINUTES)
+            .coerceIn(1, MOST_COOLDOWN_MINUTES)
 
     fun statusSendRequest(): Long = prefs
         ?.let { runCatching { it.getLong(STATUS_SEND_REQUEST, 0) }.getOrNull() } ?: 0

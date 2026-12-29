@@ -23,6 +23,18 @@ enum class SectionExtra {
 
     /** Opens Messenger's internal settings. */
     INTERNAL,
+
+    /** How long a chat head stays away. */
+    COOLDOWN,
+}
+
+/** Offered lengths in minutes; any other can be typed in. */
+val COOLDOWN_CHOICES = listOf(5, 15, 30, 60, 180, 480)
+
+/** Such as "45 minutes" or "1 hour 30 minutes". */
+fun minutesText(minutes: Int): String {
+    fun part(count: Int, unit: String) = if (count == 0) null else "$count $unit${if (count == 1) "" else "s"}"
+    return listOfNotNull(part(minutes / 60, "hour"), part(minutes % 60, "minute")).joinToString(" ")
 }
 
 data class ToggleSection(
@@ -40,7 +52,7 @@ val TOGGLE_SECTIONS: List<ToggleSection> = listOf(
         listOf(
             ToggleSpec(
                 Settings.ADS_GAMES, "Block game ads",
-                "Full-screen ads and banners in games. Reward videos you start yourself still work",
+                "Full-screen ads, banners and reward videos. You get the reward without watching",
                 R.drawable.ic_gamepad,
             ),
             ToggleSpec(
@@ -134,6 +146,27 @@ val TOGGLE_SECTIONS: List<ToggleSection> = listOf(
         SectionExtra.STATUS,
     ),
     ToggleSection(
+        "Links", R.drawable.ic_open_in_new,
+        "What happens to links you open, send, copy or share.",
+        listOf(
+            ToggleSpec(
+                Settings.LINKS_CLEAN, "Remove tracking from links",
+                "Skips Facebook's redirect, removes ids such as fbclid, and replaces facebook.com/share links with the real address, also in your messages. Facebook's warning about unsafe links is skipped too",
+                R.drawable.ic_visibility_off,
+            ),
+            ToggleSpec(
+                Settings.LINKS_EXTERNAL, "Open links in your browser",
+                "Uses your default browser instead of Messenger's. Facebook's own pages stay in Messenger, because they need your login",
+                R.drawable.ic_open_in_new,
+            ),
+            ToggleSpec(
+                Settings.LINKS_OPEN_POST, "Open posts, not the feed",
+                "Links to Facebook posts show the post. Without this, Facebook may show your feed instead",
+                R.drawable.ic_feed,
+            ),
+        ),
+    ),
+    ToggleSection(
         "Chat list", R.drawable.ic_feed,
         "Hide parts of the main screen you don't use.",
         listOf(
@@ -186,7 +219,13 @@ val TOGGLE_SECTIONS: List<ToggleSection> = listOf(
                 "The Instants button next to your opened chat heads",
                 R.drawable.ic_screenshot,
             ),
+            ToggleSpec(
+                Settings.CHAT_HEAD_COOLDOWN, "Cooldown after closing",
+                "A chat head you drag away doesn't come back with the next message. You get a normal notification instead",
+                R.drawable.ic_hourglass,
+            ),
         ),
+        SectionExtra.COOLDOWN,
     ),
     ToggleSection(
         "Messages", R.drawable.ic_history,

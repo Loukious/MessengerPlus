@@ -15,10 +15,12 @@ import io.github.libxposed.service.XposedServiceHelper
 import io.github.loukious.messengerplus.BuildConfig
 import io.github.loukious.messengerplus.core.L
 import io.github.loukious.messengerplus.core.Settings
+import io.github.loukious.messengerplus.ui.COOLDOWN_CHOICES
 import io.github.loukious.messengerplus.ui.SectionExtra
 import io.github.loukious.messengerplus.ui.TOGGLE_SECTIONS
 import io.github.loukious.messengerplus.ui.ToggleSection
 import io.github.loukious.messengerplus.ui.ToggleSpec
+import io.github.loukious.messengerplus.ui.minutesText
 
 /**
  * Opens the module's settings from inside Messenger.
@@ -103,6 +105,26 @@ internal object InAppSettings {
             val offline = prefs.getString(Settings.STATUS_MODE, null) == Settings.STATUS_OFFLINE
             rows.addView(row(rows, "Appear offline", "With Hide online status: offline instead of idle", color, ::dp, offline) {
                 prefs.edit().putString(Settings.STATUS_MODE, if (it) Settings.STATUS_OFFLINE else Settings.STATUS_IDLE).apply()
+            })
+        }
+        if (section.extra == SectionExtra.COOLDOWN) {
+            fun label() = "Cooldown time: ${minutesText(Settings.cooldownMinutes(prefs))}"
+            rows.addView(TextView(builder.context).apply {
+                text = label()
+                textSize = 16f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(color)
+                setPadding(0, dp(14), 0, dp(14))
+                setOnClickListener {
+                    val times = Dialogs.builder(activity)
+                        .setTitle("Cooldown time")
+                        .setItems(COOLDOWN_CHOICES.map(::minutesText).toTypedArray()) { _, which ->
+                            prefs.edit().putInt(Settings.CHAT_HEAD_COOLDOWN_MINUTES, COOLDOWN_CHOICES[which]).apply()
+                            text = label()
+                        }
+                        .create()
+                    Dialogs.show(activity, times)
+                }
             })
         }
         val dialog = builder.setTitle(section.title)

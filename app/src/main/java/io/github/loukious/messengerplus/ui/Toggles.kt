@@ -266,7 +266,7 @@ val TOGGLE_SECTIONS: List<ToggleSection> = listOf(
     ),
     ToggleSection(
         "Downloads and info", R.drawable.ic_download,
-        "Saved files go to the MessengerPlus folder in Downloads. Needs Android 10 or newer.",
+        "Saved files go to the MessengerPlus folder in Downloads.",
         listOf(
             ToggleSpec(
                 Settings.SAVE_VOICE, "Save voice messages",

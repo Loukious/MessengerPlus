@@ -46,7 +46,7 @@ downside or is experimental is off.
 **Downloads** (on by default)
 
 - **Save voice messages** and **Save stories**: a Save entry in the message and story menus. Files go to
-  `Download/MessengerPlus` (Android 10+).
+  `Download/MessengerPlus`.
 
 - **Media info**: an Info entry in the menu of full-screen photos and videos, and Audio info on voice messages. Shows resolution,
   size, format, bitrate, codecs, HDR, and everything the camera stored in the file. Messenger removes camera data unless the

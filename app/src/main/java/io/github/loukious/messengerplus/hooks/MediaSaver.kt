@@ -1,9 +1,13 @@
 package io.github.loukious.messengerplus.hooks
 
+import android.Manifest
 import android.app.Application
 import android.content.ContentValues
+import android.content.pm.PackageManager
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
@@ -36,7 +40,9 @@ internal object MediaSaver {
     /** [resolve] runs off the main thread and returns what to copy, best first. */
     fun save(name: String, want: Want, resolve: () -> List<Uri>) {
         val app = RestartPrompt.app ?: return
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return toast(app, "Saving needs Android 10 or newer")
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            app.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+        ) return toast(app, "Allow Messenger to use your storage first")
         toast(app, "Saving…")
         thread(name = "mplus-save") {
             val saved = runCatching {
@@ -108,8 +114,10 @@ internal object MediaSaver {
 
     private fun write(app: Application, input: InputStream, kind: Kind, name: String) {
         val time = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        val fileName = "${name.replace(' ', '_')}_$time.${kind.extension}"
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return writeFile(app, input, kind, fileName)
         val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, "${name.replace(' ', '_')}_$time.${kind.extension}")
+            put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
             put(MediaStore.MediaColumns.MIME_TYPE, kind.mime)
             put(MediaStore.MediaColumns.RELATIVE_PATH, FOLDER)
             put(MediaStore.MediaColumns.IS_PENDING, 1)
@@ -123,6 +131,20 @@ internal object MediaSaver {
             resolver.delete(target, null, null)
             throw e
         }
+    }
+
+    /** Before Android 10, apps write to the shared folders themselves. */
+    @Suppress("DEPRECATION")
+    private fun writeFile(app: Application, input: InputStream, kind: Kind, fileName: String) {
+        val target = File(Environment.getExternalStorageDirectory(), "$FOLDER/$fileName")
+        target.parentFile?.mkdirs()
+        try {
+            target.outputStream().use { input.copyTo(it) }
+        } catch (e: Throwable) {
+            target.delete()
+            throw e
+        }
+        MediaScannerConnection.scanFile(app, arrayOf(target.path), arrayOf(kind.mime), null)
     }
 
     /** From the file's first bytes: addresses and server types are often generic. */
